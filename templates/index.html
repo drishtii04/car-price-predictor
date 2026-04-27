@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚗 Car Price Predictor - AI-Powered</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .nav-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .nav-header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .nav-header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            animation: slideUp 0.6s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-content {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        input[type="number"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+        
+        input[type="number"]:hover,
+        select:hover {
+            border-color: #667eea;
+        }
+        
+        input[type="number"]:invalid,
+        select:invalid {
+            border-color: #ff6b6b;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+        
+        .info-text {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .info-icon {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 16px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 5px;
+            cursor: help;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .btn-predict {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+        
+        .btn-predict:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .btn-clear {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .btn-clear:hover {
+            background: #e8e8e8;
+        }
+        
+        .error {
+            display: none;
+            padding: 15px;
+            background: #fee;
+            color: #c33;
+            border-radius: 8px;
+            border-left: 4px solid #c33;
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .error.show {
+            display: block;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .results-container {
+            min-height: 300px;
+        }
+        
+        .results {
+            display: none;
+            animation: slideIn 0.4s ease;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .prediction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+        
+        .prediction-item:hover {
+            background: #f0f1f5;
+            transform: translateX(5px);
+        }
+        
+        .prediction-item.best {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .model-name {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .best-badge {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        
+        .price {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 15px;
+        }
+        
+        .prediction-item.best .price {
+            color: white;
+        }
+        
+        .best-estimate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+        
+        .best-estimate-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .best-estimate-price {
+            font-size: 40px;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .input-summary {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        .summary-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .summary-value {
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .stat-box {
+            background: #f0f1f5;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .model-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .best-estimate-price {
+                font-size: 32px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .tab {
+            padding: 10px 15px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #999;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            margin-bottom: -2px;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab:hover {
+            color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-header">
+        <h1>🚗 AI Car Price Predictor</h1>
+        <p>Predict used car prices with machine learning models</p>
+    </div>
+    
+    <div class="main-container">
+        <!-- LEFT SIDE: INPUT FORM -->
+        <div class="card">
+            <div class="card-header">
+                📋 Vehicle Details
+            </div>
+            <div class="card-content">
+                <div class="error" id="errorBox"></div>
+                
+                <form id="predictionForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="year">
+                                Manufacturing Year
+                                <span class="info-icon" title="Year the car was manufactured">?</span>
+                            </label>
+                            <input type="number" id="year" name="year" min="1990" max="2024" 
+                                   placeholder="e.g., 2015" required>
+                            <p class="info-text">Between 1990 and 2024</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="present_price">
+                                Present Price (₹ Lakhs)
+                                <span class="info-icon" title="Current market value">?</span>
+                            </label>
+                            <input type="number" id="present_price" name="present_price" 
+                                   step="0.1" min="0" placeholder="e.g., 9.5" required>
+                            <p class="info-text">Current market price in Lakhs</p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="kms_driven">
+                                Kilometers Driven
+                                <span class="info-icon" title="Total kilometers traveled">?</span>
+                            </label>
+                            <input type="number" id="kms_driven" name="kms_driven" 
+                                   min="0" placeholder="e.g., 50000" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="owner">
+                                Number of Owners
+                                <span class="info-icon" title="How many times car was sold">?</span>
+                            </label>
+                            <input type="number" id="owner" name="owner" min="1" max="5" 
+                                   placeholder="e.g., 1" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fuel_type">Fuel Type</label>
+                            <select id="fuel_type" name="fuel_type" required>
+                                <option value="">-- Select Fuel Type --</option>
+                                <option value="Petrol">⛽ Petrol</option>
+                                <option value="Diesel">⛽ Diesel</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="seller_type">Seller Type</label>
+                            <select id="seller_type" name="seller_type" required>
+                                <option value="">-- Select Seller Type --</option>
+                                <option value="Individual">👤 Individual</option>
+                                <option value="Dealer">🏢 Dealer</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label for="transmission">Transmission</label>
+                            <select id="transmission" name="transmission" required>
+                                <option value="">-- Select Transmission --</option>
+                                <option value="Manual">🎛️ Manual</option>
+                                <option value="Automatic">⚙️ Automatic</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="submit" class="btn-predict" id="predictBtn">
+                            🔮 Predict Price
+                        </button>
+                        <button type="reset" class="btn-clear" id="clearBtn">
+                            🔄 Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- RIGHT SIDE: RESULTS -->
+        <div class="card">
+            <div class="card-header">
+                📊 Prediction Results
+            </div>
+            <div class="card-content">
+                <div class="results-container">
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>🔄 Analyzing your vehicle...</p>
+                        <p style="font-size: 12px; color: #999; margin-top: 10px;">Training 3 ML models...</p>
+                    </div>
+                    
+                    <div class="results" id="results">
+                        <div class="input-summary" id="inputSummary" style="display:none;">
+                            <div class="section-title">📝 Your Input Summary</div>
+                            <div id="summaryContent"></div>
+                        </div>
+                        
+                        <div style="margin-top: 20px;">
+                            <div class="section-title">🤖 Model Predictions</div>
+                            <div id="predictionsList"></div>
+                        </div>
+                        
+                        <div class="best-estimate">
+                            <div class="best-estimate-label">💰 ESTIMATED SELLING PRICE</div>
+                            <div class="best-estimate-price" id="bestEstimate">₹0.00 Lakhs</div>
+                            <div style="font-size: 12px; margin-top: 8px; opacity: 0.9;">
+                                Based on Random Forest Model (Best Performance)
+                            </div>
+                        </div>
+                        
+                        <div class="model-info">
+                            <strong>ℹ️ About the Prediction:</strong><br>
+                            <div style="margin-top: 8px;">
+                                • <strong>Linear Regression:</strong> Simple linear relationship<br>
+                                • <strong>Decision Tree:</strong> Rule-based decision making<br>
+                                • <strong>Random Forest:</strong> Ensemble of 100 decision trees (Most Accurate)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Form submission handler
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Hide previous results and errors
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('errorBox').classList.remove('show');
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('predictBtn').disabled = true;
+            
+            try {
+                // Collect form data
+                const formData = new FormData(document.getElementById('predictionForm'));
+                const data = Object.fromEntries(formData);
+                
+                // Validate inputs
+                if (!data.year || !data.present_price || !data.kms_driven || !data.fuel_type || !data.seller_type || !data.transmission || !data.owner) {
+                    throw new Error('Please fill in all required fields');
+                }
+                
+                // Make API call
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(result.error || 'Prediction failed');
+                }
+                
+                // Display results
+                displayResults(result);
+                
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('predictBtn').disabled = false;
+            }
+        });
+        
+        // Clear button
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('errorBox').classList.remove('show');
+        });
+        
+        function displayResults(result) {
+            // Display input summary
+            const input = result.input_data;
+            const summaryHtml = `
+                <div class="summary-item">
+                    <span class="summary-label">📅 Year:</span>
+                    <span class="summary-value">${input.year}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">💰 Present Price:</span>
+                    <span class="summary-value">₹${input.present_price} Lakhs</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">🛣️ KMs Driven:</span>
+                    <span class="summary-value">${input.kms_driven.toLocaleString()}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">⛽ Fuel Type:</span>
+                    <span class="summary-value">${input.fuel_type}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">👤 Seller Type:</span>
+                    <span class="summary-value">${input.seller_type}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">🎛️ Transmission:</span>
+                    <span class="summary-value">${input.transmission}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">👥 Previous Owners:</span>
+                    <span class="summary-value">${input.owner}</span>
+                </div>
+            `;
+            document.getElementById('summaryContent').innerHTML = summaryHtml;
+            document.getElementById('inputSummary').style.display = 'block';
+            
+            // Update predictions list
+            const predictions = result.predictions;
+            const predictionsHtml = Object.entries(predictions).map(([model, price]) => {
+                const isBest = model === 'Random Forest';
+                const modelEmoji = model === 'Linear Regression' ? '📈' : model === 'Decision Tree' ? '🌳' : '🌲';
+                return `
+                    <div class="prediction-item ${isBest ? 'best' : ''}">
+                        <span class="model-name">
+                            ${modelEmoji} ${model}
+                            ${isBest ? '<span class="best-badge">⭐ BEST</span>' : ''}
+                        </span>
+                        <span class="price">₹${price.toFixed(2)} Lakhs</span>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('predictionsList').innerHTML = predictionsHtml;
+            document.getElementById('bestEstimate').textContent = 
+                `₹${result.best_estimate.toFixed(2)} Lakhs`;
+            
+            // Show results
+            document.getElementById('results').classList.add('show');
+        }
+        
+        function showError(message) {
+            const errorBox = document.getElementById('errorBox');
+            errorBox.textContent = '❌ ' + message;
+            errorBox.classList.add('show');
+        }
+        
+        // Real-time input validation
+        const inputs = document.querySelectorAll('input[type="number"], select');
+        inputs.forEach(input => {
+            input.addEventListener('change', () => {
+                if (input.value && input.checkValidity()) {
+                    input.style.borderColor = '#4ECDC4';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
